@@ -1,0 +1,467 @@
+eecs2110_string_2026_JTK
+
+
+INCLUDE Irvine32.inc
+; AddTwo.asm - adds two 32-bit integers.
+; Chapter 3 example
+
+.386
+.model flat,stdcall
+.stack 4096
+ExitProcess proto,dwExitCode:dword
+
+.data
+string_prompt db "Enter Your String: ", 0
+input_string db 51 DUP (0)
+undo_string db 51 DUP (0)
+function_prompt db 13,10, "Enter Your selection: ", 0
+input_function dword 0
+line db " ", 13,10, 0
+funtionlist_prompt1 db 13,10, "Function 1: determine the first apperance of a selected character (0-indexed)" ,0
+funtionlist_prompt2 db 13,10, "Function 2: determine the amount of apperance of a selected character" ,0
+funtionlist_prompt3 db 13,10, "Function 3: determine the length of the string (spaces included)" ,0
+funtionlist_prompt4 db 13,10, "Function 4: determine the number of alphabetical characters in the string" ,0
+funtionlist_prompt5 db 13,10, "Function 5: determine the number of alphanumeric characters in the string" ,0
+funtionlist_prompt11 db 13,10, "Function 11: replace every occurence of a certain character with other (case sensitive)" ,0
+funtionlist_prompt6 db 13,10, "Function 6: toggle the case of every character" ,0
+funtionlist_prompt7 db 13,10, "Function 7: make each letter lowercase" ,0
+funtionlist_prompt8 db 13,10, "Function 8: make each letter uppercase" ,0
+funtionlist_prompt9 db 13,10, "Function 9: undo the last function" ,0
+funtionlist_prompt10 db 13,10, "Function 10: input a new string" ,0
+funtionlist_prompt0 db 13,10, "Function 0: output the string menu again" ,0
+funtionlist_prompt999 db 13,10, "Function 999: exit program" ,0
+function1_prompt db 13,10, "Enter a character to determine the first occurance: " ,0
+function1_in1 db 51 DUP (0)
+function1_outprompt db 13,10, "Position " ,0
+function2_outprompt db 13,10, "# times: " ,0
+function2_prompt db 13,10, "Enter a character to determine the number of occurances: " ,0
+function3_outprompt db 13,10, "# characters: " ,0
+function4_outprompt db 13,10, "# alphabetic characters: " ,0
+function5_outprompt db 13,10, "# alphanumeric characters: " ,0
+function6_outprompt db 13,10, "case toggle: " ,0
+function7_outprompt db 13,10, "lowercase toggle: " ,0
+function8_outprompt db 13,10, "uppercase toggle: " ,0
+function9_outprompt db 13,10, "reverted to: " ,0
+function11_prompt1 db 13,10, "enter character to replace: " ,0
+function11_prompt2 db 13,10, "enter replacement character: " ,0
+function11_in1 db 51 DUP (0)
+function11_in2 db 51 DUP (0)
+function11_outprompt db 13,10, "replaced to: " ,0
+
+.code
+main proc
+new_string:
+mov edx, offset string_prompt
+call writestring
+mov ecx, sizeof input_string
+mov edx, offset input_string
+call readstring
+
+menu_again:
+
+mov edx, offset funtionlist_prompt1
+call writestring
+mov edx, offset funtionlist_prompt2
+call writestring
+mov edx, offset funtionlist_prompt3
+call writestring
+mov edx, offset funtionlist_prompt4
+call writestring
+mov edx, offset funtionlist_prompt5
+call writestring
+mov edx, offset funtionlist_prompt6
+call writestring
+mov edx, offset funtionlist_prompt7
+call writestring
+mov edx, offset funtionlist_prompt8
+call writestring
+mov edx, offset funtionlist_prompt9
+call writestring
+mov edx, offset funtionlist_prompt10
+call writestring
+mov edx, offset funtionlist_prompt11
+call writestring
+mov edx, offset funtionlist_prompt0
+call writestring
+mov edx, offset funtionlist_prompt999
+call writestring
+
+again:
+mov edx, offset function_prompt
+call writestring
+call readint
+cmp eax, 1
+je function1
+cmp eax, 2
+je function2
+cmp eax, 3
+je function3
+cmp eax, 4
+je function4
+cmp eax, 5
+je function5
+cmp eax, 6
+je function6
+cmp eax, 7
+je function7
+cmp eax, 8
+je function8
+cmp eax, 9
+je function9
+cmp eax, 10
+je function10
+cmp eax, 11
+je function11
+cmp eax, 0
+je function0
+cmp eax, 999
+je function999
+
+
+function1:
+xor eax, eax
+xor bl, bl
+xor dl, dl
+mov edx, offset function1_prompt
+call writestring
+call readstring
+mov bl, dl
+xor edx, edx
+
+mov ecx, offset input_string
+loop1:
+mov dl, [ecx]
+cmp dl, bl
+je found
+inc ecx
+inc eax
+jmp loop1
+found:
+mov edx, offset function1_outprompt
+call writestring
+call writeint
+jmp again
+
+function2:
+xor eax,eax
+mov edx,offset function2_prompt
+call writestring
+mov edx,offset function1_in1
+mov ecx,sizeof function1_in1
+call readstring
+mov dl,function1_in1
+mov ecx,offset input_string
+loop2:
+mov al,[ecx]
+cmp al, 0
+je out1
+cmp al,dl
+je found2
+inc ecx
+jmp loop2
+found2:
+inc eax
+inc ecx
+jmp loop2
+out1:
+mov edx,offset function2_outprompt
+call writestring
+call writeint
+jmp again
+
+
+function3:
+xor eax, eax
+mov ecx,offset input_string
+loop3:
+mov dl,[ecx]
+cmp dl, 0
+je out2
+inc ecx
+inc eax
+jmp loop3
+out2:
+mov edx,offset function3_outprompt
+call writestring
+call writeint
+jmp again
+
+
+
+
+function4:
+xor eax,eax
+mov ecx,offset input_string
+loop4:
+mov bl,[ecx]
+cmp bl,0
+je out4
+cmp bl,'A'
+jl not_alphabetic
+cmp bl,'Z'
+jle is_alphabetic
+cmp bl,'a'
+jl not_alphabetic
+cmp bl,'z'
+jle is_alphabetic
+not_alphabetic:
+inc ecx
+jmp loop4
+is_alphabetic:
+inc eax
+inc ecx
+jmp loop4
+out4:
+mov edx,offset function4_outprompt
+call writestring
+call writeint
+jmp again
+
+
+function5:
+xor eax,eax
+mov ecx,offset input_string
+loop5:
+mov bl,[ecx]
+cmp bl,0
+je out5
+cmp bl,'A'
+jl check_lower
+cmp bl,'Z'
+jle is_alphanumeric
+check_lower:
+cmp bl,'a'
+jl check_digit
+cmp bl,'z'
+jle is_alphanumeric
+check_digit:
+cmp bl,'0'
+jl not_alphanumeric
+cmp bl,'9'
+jle is_alphanumeric
+not_alphanumeric:
+inc ecx
+jmp loop5
+is_alphanumeric:
+inc eax
+inc ecx
+jmp loop5
+out5:
+mov edx,offset function5_outprompt
+call writestring
+call writeint
+jmp again
+
+
+function6:
+mov ecx,offset input_string
+mov ebx,offset undo_string
+string_copy:
+mov al,[ecx]
+mov [ebx],al
+cmp al,0
+je toggle
+inc ecx
+inc ebx
+jmp string_copy
+
+toggle:
+mov ecx,offset input_string
+loop6:
+mov bl,[ecx]
+cmp bl,0
+je out6
+cmp bl,'A'
+jl check_lower2
+cmp bl,'Z'
+jle upper_to_lower
+check_lower2:
+cmp bl,'a'
+jl not_alphabetical
+cmp bl,'z'
+jle lower_to_upper
+not_alphabetical:
+inc ecx
+jmp loop6
+upper_to_lower:
+add bl,20h
+mov [ecx],bl
+inc ecx
+jmp loop6
+lower_to_upper:
+sub bl,20h
+mov [ecx],bl
+inc ecx
+jmp loop6
+out6:
+mov edx,offset function6_outprompt
+call writestring
+mov edx,offset input_string
+call writestring
+jmp again
+
+
+function7:
+mov ecx,offset input_string
+mov ebx,offset undo_string
+string_copy7:
+mov al,[ecx]
+mov [ebx],al
+cmp al,0
+je to_lower3
+inc ecx
+inc ebx
+jmp string_copy7
+to_lower3:
+mov ecx,offset input_string
+loop7:
+mov bl,[ecx]
+cmp bl,0
+je out7
+cmp bl,'A'
+jl not_alphabetical2
+cmp bl,'Z'
+jle upper_to_lower7
+not_alphabetical2:
+inc ecx
+jmp loop7
+upper_to_lower7:
+add bl,20h
+mov [ecx],bl
+inc ecx
+jmp loop7
+out7:
+mov edx,offset function7_outprompt
+call writestring
+mov edx,offset input_string
+call writestring
+jmp again
+
+
+function8:
+
+mov ecx,offset input_string
+mov ebx,offset undo_string
+string_copy8:
+mov al,[ecx]
+mov [ebx],al
+cmp al,0
+je to_upper3
+inc ecx
+inc ebx
+jmp string_copy8
+to_upper3:
+mov ecx,offset input_string
+loop8:
+mov bl,[ecx]
+cmp bl,0
+je out8
+cmp bl,'a'
+jl not_alphabetical3
+cmp bl,'z'
+jle lower_to_upper8
+not_alphabetical3:
+inc ecx
+jmp loop8
+lower_to_upper8:
+sub bl,20h
+mov [ecx],bl
+inc ecx
+jmp loop8
+out8:
+mov edx,offset function8_outprompt
+call writestring
+mov edx,offset input_string
+call writestring
+jmp again
+
+
+function9:
+
+mov ecx,offset undo_string
+mov ebx,offset input_string
+undo_copy:
+mov al,[ecx]
+mov [ebx],al
+cmp al,0
+je out9
+inc ecx
+inc ebx
+jmp undo_copy
+out9:
+mov edx,offset function9_outprompt
+call writestring
+mov edx,offset input_string
+call writestring
+jmp again
+
+
+function10:
+mov ecx,offset input_string
+mov ebx,offset undo_string
+string_copy10:
+mov al,[ecx]
+mov [ebx],al
+cmp al,0
+je out10
+inc ecx
+inc ebx
+jmp string_copy10
+out10:
+jmp new_string
+
+function11:
+
+mov ecx,offset input_string
+mov ebx,offset undo_string
+string_copy11:
+mov al,[ecx]
+mov [ebx],al
+cmp al,0
+je get_old_character
+inc ecx
+inc ebx
+jmp string_copy11
+get_old_character:
+mov edx,offset function11_prompt1
+call writestring
+mov edx,offset function11_in1
+mov ecx,sizeof function11_in1
+call readstring
+mov dl,[function11_in1]
+mov edx,offset function11_prompt2
+call writestring
+mov edx,offset function11_in2
+mov ecx,sizeof function11_in2
+call readstring
+mov bl,[function11_in2]
+mov ecx,offset input_string
+loop11:
+mov al,[ecx]
+cmp al,0
+je out11
+cmp al,dl
+jne none_replace
+mov [ecx],bl
+none_replace:
+inc ecx
+jmp loop11
+out11:
+mov edx,offset function11_outprompt
+call writestring
+mov edx,offset input_string
+call writestring
+jmp again
+
+
+function0:
+jmp menu_again
+
+function999:
+jmp end_prog
+
+
+end_prog:
+	invoke ExitProcess,0
+main endp
+end main
